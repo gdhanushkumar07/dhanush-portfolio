@@ -23,8 +23,8 @@
   "about": {
     "heading": "From raw signals to systems people can rely on.",
     "paragraphs": [
-      "Computer Science undergraduate at CBIT with a strong interest in Machine Learning, Generative AI and Data Science. I build end-to-end intelligent systems, from data analysis and model evaluation to backend APIs and interactive React applications.",
-      "My work includes multi-layer weather anomaly detection across 1,950+ weather stations, forecast-risk modelling using LightGBM and conformal prediction, and a RAG-powered WhatsApp business agent."
+      "Computer Science undergraduate at CBIT with a strong interest in Machine Learning, Generative AI and Data Science. I build end-to-end intelligent systems, and I'm comfortable across the whole path: data analysis and model evaluation, FastAPI and Flask backends, and React interfaces.",
+      "My work includes multi-layer anomaly detection across 1,950+ weather stations, forecast-risk modelling with LightGBM, SHAP and conformal prediction, and a RAG-based WhatsApp agent with tool calling."
     ],
     "focus": [
       "Machine Learning",
@@ -58,6 +58,17 @@
       "end": "2028",
       "scoreLabel": "CGPA",
       "score": "9.53 / 10"
+    },
+    {
+      "id": "fiitjee",
+      "institution": "FIITJEE Junior College",
+      "shortName": "FIITJEE",
+      "degree": "Intermediate (MPC)",
+      "location": "Hyderabad",
+      "start": "2022",
+      "end": "2024",
+      "scoreLabel": "Percentage",
+      "score": "96.4%"
     }
   ],
   "projects": [
@@ -70,9 +81,9 @@
         "Backend",
         "Web"
       ],
-      "period": "",
-      "summary": "A five-layer anomaly detection pipeline that separates genuine extreme weather from faulty sensor readings across 1,950+ weather stations.",
-      "description": "Automatic weather stations fail in quiet ways: spikes, frozen sensors and slow calibration drift that simple threshold checks miss. SkyGuard AI evaluates every observation through five independent diagnostic layers and surfaces the results in a monitoring dashboard with automated incident summaries.",
+      "period": "2026",
+      "summary": "A five-layer anomaly-detection pipeline that flags faulty sensor readings simple thresholds miss, with a monitoring dashboard covering 1,950+ weather stations.",
+      "description": "Automatic weather stations fail in quiet ways: spikes, frozen sensors and slow calibration drift that simple threshold checks miss. SkyGuard AI combines five independent detection layers, exposes them through FastAPI services backed by SQLite, and surfaces the results in a React/TypeScript monitoring dashboard with per-station diagnostics and automated incident summaries.",
       "tech": [
         "Python",
         "FastAPI",
@@ -82,20 +93,23 @@
         "SQLite"
       ],
       "features": [
-        "Five-layer anomaly detection pipeline",
-        "Dashboard covering 1,950+ weather stations",
+        "Five-layer anomaly-detection pipeline",
+        "Monitoring dashboard covering 1,950+ stations",
+        "Per-station diagnostics",
         "Automated incident summaries"
       ],
       "implementation": [
-        "Physical-limit checks against plausible sensor ranges",
-        "Temporal pattern analysis of each station's recent history",
-        "Multivariate consistency checks between related variables",
-        "Spatial consensus against neighbouring stations",
-        "Sensor-drift detection for slow calibration faults"
+        "Physical-limit checks",
+        "Temporal pattern analysis",
+        "Multivariate consistency checks",
+        "Spatial consensus across neighbouring stations",
+        "Sensor-drift detection",
+        "FastAPI services backed by SQLite",
+        "React and TypeScript monitoring dashboard"
       ],
       "results": [
-        "1,950+ weather stations monitored in one dashboard",
-        "86 automated tests"
+        "1,950+ weather stations covered by the dashboard",
+        "86 automated tests covering detector logic and API behaviour, keeping the pipeline reliable as new detection layers were added"
       ],
       "github": "https://github.com/gdhanushkumar07/skyguard-weather-ai",
       "demo": "https://skyguard-weather-ai.vercel.app/",
@@ -111,9 +125,9 @@
       "categories": [
         "ML"
       ],
-      "period": "",
-      "summary": "Estimates the risk that a weather forecast will fail at 1–10 day lead times, with explanations and calibrated uncertainty.",
-      "description": "A forecast is only useful if you know when to trust it. Purva-Netra learns from historical observations and forecast variation to estimate forecast failure risk for each of India's 36 IMD meteorological subdivisions, explains each estimate with SHAP and calibrates its uncertainty with conformal prediction.",
+      "period": "2026",
+      "summary": "Estimates the risk of a weather forecast failing at 1–10 day lead times, with SHAP explanations and conformal uncertainty calibration.",
+      "description": "A forecast is only useful if you know when to trust it. Purva-Netra uses historical observations and run-to-run forecast variation as predictive signals to estimate forecast-failure risk for all 36 IMD meteorological subdivisions, explains each risk score with SHAP, and calibrates uncertainty with conformal prediction. The estimates are served through a public web demo.",
       "tech": [
         "Python",
         "LightGBM",
@@ -122,19 +136,20 @@
         "Pandas"
       ],
       "features": [
-        "Forecast failure risk estimation at 1–10 day lead times",
-        "SHAP-based model explanations",
-        "Conformal prediction for uncertainty calibration"
+        "Forecast-failure risk at 1–10 day lead times",
+        "SHAP explanations for each risk score",
+        "Conformal prediction for calibrated uncertainty",
+        "Public web demo"
       ],
       "implementation": [
-        "Features built from historical observations and forecast variation",
-        "LightGBM models for forecast failure risk",
-        "SHAP values to explain the drivers of each risk estimate",
-        "Conformal prediction to calibrate uncertainty"
+        "Historical observations and run-to-run forecast variation as predictive signals",
+        "Feature engineering and LightGBM models across all 36 IMD meteorological subdivisions",
+        "SHAP to explain which signals drive each risk score",
+        "Conformal prediction to turn raw model outputs into interpretable risk estimates"
       ],
       "results": [
-        "Models covering 36 IMD meteorological subdivisions",
-        "Risk estimates for every lead time from day 1 to day 10"
+        "Models trained across all 36 IMD meteorological subdivisions",
+        "Calibrated risk estimates served through a public web demo"
       ],
       "github": "https://github.com/gdhanushkumar07/Purva-Netra",
       "demo": "https://purva-netra.vercel.app",
@@ -151,9 +166,9 @@
         "GenAI",
         "Backend"
       ],
-      "period": "",
-      "summary": "A Gemini-powered WhatsApp assistant that answers customer inquiries, handles bookings, captures leads and escalates to a human when needed.",
-      "description": "A configurable AI agent for small businesses on WhatsApp. It retrieves answers from the business's own documents, keeps conversation context per customer, calls structured tools for bookings and lead capture, and hands off to a person when a request needs one.",
+      "period": "2026",
+      "summary": "A Gemini-powered WhatsApp agent that handles customer inquiries, bookings and lead capture, grounded in business data through RAG and tool calling.",
+      "description": "Built on the WhatsApp Cloud API, the agent handles customer inquiries, bookings and lead capture for 8 business categories, with persistent conversation context and human escalation. A RAG pipeline and tool calling with structured outputs ground its responses in the business's own documents.",
       "tech": [
         "Python",
         "Flask",
@@ -163,20 +178,21 @@
         "WhatsApp Cloud API"
       ],
       "features": [
-        "AI-powered customer inquiries and booking handling",
-        "Lead capture for 8 business categories",
+        "Customer inquiries, bookings and lead capture",
+        "8 business categories",
         "Persistent conversation context",
         "Human escalation"
       ],
       "implementation": [
-        "Semantic document retrieval across 4 file formats",
-        "Structured tool calling for bookings, leads and handoff",
-        "Webhook signature validation",
-        "Retry handling for model and API calls"
+        "Document ingestion across 4 file formats",
+        "Embedding-based semantic retrieval",
+        "Tool calling with structured outputs",
+        "Flask webhook secured with signature validation",
+        "Retry handling for the third-party API integration"
       ],
       "results": [
         "Supports 8 business categories",
-        "Covered by automated tests"
+        "Automated tests for the third-party API integration"
       ],
       "github": "https://github.com/gdhanushkumar07/whatsapp-biz-agent",
       "demo": "",
@@ -254,7 +270,7 @@
   "skills": [
     {
       "id": "programming",
-      "name": "Programming",
+      "name": "Languages",
       "description": "Languages I write production and research code in.",
       "items": [
         "Python",
@@ -268,10 +284,10 @@
     },
     {
       "id": "ml-ds",
-      "name": "Machine Learning & Data Science",
+      "name": "ML & Data Science",
       "description": "Modelling, evaluation and the statistics behind them.",
       "items": [
-        "Scikit-learn",
+        "scikit-learn",
         "LightGBM",
         "Pandas",
         "NumPy",
@@ -286,7 +302,7 @@
     },
     {
       "id": "genai",
-      "name": "Generative AI",
+      "name": "GenAI & LLMs",
       "description": "Retrieval, agents and LLM-powered workflows.",
       "items": [
         "Google Gemini API",
@@ -400,7 +416,7 @@
     "github": "https://github.com/gdhanushkumar07",
     "linkedin": "https://www.linkedin.com/in/g-dhanush-kumar-8b4b48334",
     "leetcode": "https://leetcode.com/u/GDhanush_07/",
-    "email": "gdhanushkumar19@gmail.com"
+    "email": "golcondadhanushkumar@gmail.com"
   },
   "contact": {
     "heading": "Let's build something worth trusting.",

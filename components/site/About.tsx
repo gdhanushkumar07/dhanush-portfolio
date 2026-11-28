@@ -38,7 +38,7 @@ export function About({ content }: { content: PortfolioContent }) {
                 <div className="flex items-start justify-between gap-6">
                   <div>
                     <p className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-amber">
-                      <GraduationCap className="size-4" /> Education
+                      <GraduationCap className="size-4" /> {i === 0 ? "Education" : "Earlier"}
                     </p>
                     <h3 className="mt-4 text-lg font-medium leading-snug text-ivory text-balance">{e.institution}</h3>
                     <p className="mt-1 text-mist">{e.degree}</p>
@@ -48,7 +48,7 @@ export function About({ content }: { content: PortfolioContent }) {
                   </div>
                   {e.score ? (
                     <div className="shrink-0 text-right">
-                      <p className="display text-5xl text-amber-bright sm:text-6xl">{e.score.split("/")[0].trim()}</p>
+                      <p className={`display text-amber-bright ${i === 0 ? "text-5xl sm:text-6xl" : "text-4xl"}`}>{e.score.split("/")[0].trim()}</p>
                       <p className="mt-1 text-xs uppercase tracking-[0.18em] text-mist">
                         {e.scoreLabel}
                         {e.score.includes("/") ? ` / ${e.score.split("/")[1].trim()}` : ""}
@@ -56,7 +56,7 @@ export function About({ content }: { content: PortfolioContent }) {
                     </div>
                   ) : null}
                 </div>
-                {e.end ? (
+                {e.end && Number(e.end) >= new Date().getFullYear() ? (
                   <p className="mt-6 border-t border-line pt-4 text-sm text-mist">
                     Graduating <span className="text-ivory">{e.end}</span>
                   </p>
