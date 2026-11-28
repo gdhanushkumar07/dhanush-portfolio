@@ -15,15 +15,15 @@
       "ML & GenAI Builder",
       "Backend Developer"
     ],
-    "description": "Computer Science undergraduate at CBIT Hyderabad, building end-to-end machine learning and Generative AI systems across anomaly detection, forecast reliability, intelligent agents and scalable web applications.",
+    "description": "Computer Science undergraduate at CBIT Hyderabad, building end-to-end ML and GenAI systems.",
     "location": "Hyderabad, India",
-    "primaryCtaLabel": "Explore My Work",
+    "primaryCtaLabel": "Start expedition",
     "secondaryCtaLabel": "Download Resume"
   },
   "about": {
     "heading": "From raw signals to systems people can rely on.",
     "paragraphs": [
-      "Computer Science undergraduate at CBIT with a strong interest in Machine Learning, Generative AI and Data Science. I build end-to-end intelligent systems, and I'm comfortable across the whole path: data analysis and model evaluation, FastAPI and Flask backends, and React interfaces.",
+      "Computer Science undergraduate at CBIT Hyderabad, drawn to Machine Learning, Generative AI and Data Science. I build end-to-end intelligent systems: from data and models to the APIs and interfaces people use.",
       "My work includes multi-layer anomaly detection across 1,950+ weather stations, forecast-risk modelling with LightGBM, SHAP and conformal prediction, and a RAG-based WhatsApp agent with tool calling."
     ],
     "focus": [
@@ -82,7 +82,7 @@
         "Web"
       ],
       "period": "2026",
-      "summary": "A five-layer anomaly-detection pipeline that flags faulty sensor readings simple thresholds miss, with a monitoring dashboard covering 1,950+ weather stations.",
+      "summary": "Separates genuine extreme weather from faulty sensors across 1,950+ weather stations.",
       "description": "Automatic weather stations fail in quiet ways: spikes, frozen sensors and slow calibration drift that simple threshold checks miss. SkyGuard AI combines five independent detection layers, exposes them through FastAPI services backed by SQLite, and surfaces the results in a React/TypeScript monitoring dashboard with per-station diagnostics and automated incident summaries.",
       "tech": [
         "Python",
@@ -94,9 +94,9 @@
       ],
       "features": [
         "Five-layer anomaly-detection pipeline",
-        "Monitoring dashboard covering 1,950+ stations",
-        "Per-station diagnostics",
-        "Automated incident summaries"
+        "1,950+ weather stations monitored",
+        "Automated incident summaries",
+        "86 automated tests"
       ],
       "implementation": [
         "Physical-limit checks",
@@ -126,7 +126,7 @@
         "ML"
       ],
       "period": "2026",
-      "summary": "Estimates the risk of a weather forecast failing at 1–10 day lead times, with SHAP explanations and conformal uncertainty calibration.",
+      "summary": "Tells forecasters when to trust a forecast, and why, at 1–10 day lead times.",
       "description": "A forecast is only useful if you know when to trust it. Purva-Netra uses historical observations and run-to-run forecast variation as predictive signals to estimate forecast-failure risk for all 36 IMD meteorological subdivisions, explains each risk score with SHAP, and calibrates uncertainty with conformal prediction. The estimates are served through a public web demo.",
       "tech": [
         "Python",
@@ -136,10 +136,10 @@
         "Pandas"
       ],
       "features": [
-        "Forecast-failure risk at 1–10 day lead times",
-        "SHAP explanations for each risk score",
-        "Conformal prediction for calibrated uncertainty",
-        "Public web demo"
+        "Failure-risk estimates at 1–10 day lead times",
+        "Models across 36 IMD subdivisions",
+        "Explainable predictions with SHAP",
+        "Uncertainty calibrated with conformal prediction"
       ],
       "implementation": [
         "Historical observations and run-to-run forecast variation as predictive signals",
@@ -167,7 +167,7 @@
         "Backend"
       ],
       "period": "2026",
-      "summary": "A Gemini-powered WhatsApp agent that handles customer inquiries, bookings and lead capture, grounded in business data through RAG and tool calling.",
+      "summary": "A Gemini-powered WhatsApp agent that answers, books and captures leads from a business's own documents.",
       "description": "Built on the WhatsApp Cloud API, the agent handles customer inquiries, bookings and lead capture for 8 business categories, with persistent conversation context and human escalation. A RAG pipeline and tool calling with structured outputs ground its responses in the business's own documents.",
       "tech": [
         "Python",
@@ -178,10 +178,10 @@
         "WhatsApp Cloud API"
       ],
       "features": [
-        "Customer inquiries, bookings and lead capture",
-        "8 business categories",
-        "Persistent conversation context",
-        "Human escalation"
+        "Business assistant across 8 categories",
+        "Retrieval across 4 document formats",
+        "Tool calling with structured outputs",
+        "Persistent conversation context"
       ],
       "implementation": [
         "Document ingestion across 4 file formats",
@@ -419,8 +419,8 @@
     "email": "golcondadhanushkumar@gmail.com"
   },
   "contact": {
-    "heading": "Let's build something worth trusting.",
-    "intro": "I'm open to internships, research collaborations and interesting ML or GenAI problems. Send a message and it lands directly in my inbox.",
+    "heading": "Every expedition starts with a signal.",
+    "intro": "Have an idea, an interesting problem or an opportunity to build something meaningful? Let's connect.",
     "availability": "Open to internships and collaborations"
   }
 }

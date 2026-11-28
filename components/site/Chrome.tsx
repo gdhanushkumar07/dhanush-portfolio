@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Menu, X } from "lucide-react";
-import { StarMark } from "./primitives";
+import { BrandMark } from "./primitives";
 
 export const NAV_ITEMS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
-  { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
   { id: "achievements", label: "Achievements" },
   { id: "connect", label: "Connect" },
 ] as const;
@@ -74,16 +74,16 @@ export function Navbar({ name }: { name: string }) {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-        scrolled || open ? "border-b border-line bg-night/80 backdrop-blur-xl" : "border-b border-transparent"
+        scrolled || open ? "border-b border-hair bg-night/75 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <a href="#home" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="relative grid size-9 place-items-center rounded-full border border-line-strong text-[0.8rem] font-medium tracking-wider text-ivory transition-colors group-hover:border-amber/70">
-            {initials}
-            <StarMark className="absolute -right-0.5 -top-0.5 size-2.5 text-amber" />
+          <BrandMark className="size-9 transition-transform duration-700 group-hover:rotate-[30deg]" />
+          <span className="flex flex-col leading-none">
+            <span className="text-sm font-medium text-ivory">{name}</span>
+            <span className="mono mt-1 text-[0.6rem] text-mist-dim">{initials} · Field journal</span>
           </span>
-          <span className="hidden text-sm font-medium text-ivory sm:block">{name}</span>
         </a>
 
         <ul className="hidden items-center gap-1 lg:flex">

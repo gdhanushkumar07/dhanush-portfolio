@@ -6,45 +6,69 @@ import type { PortfolioContent } from "@/lib/content";
 import { loadDraft } from "@/lib/storage";
 import { BackToTop, NAV_ITEMS, Navbar, ScrollProgress } from "./Chrome";
 import { Hero } from "./Hero";
-import { About } from "./About";
-import { Projects } from "./Projects";
-import { Skills } from "./Skills";
-import { Achievements } from "./Achievements";
-import { Contact } from "./Contact";
-import { StarMark } from "./primitives";
+import { Journey } from "./Journey";
+import { Moon, NightSky } from "./Scene";
+import { BrandMark } from "./primitives";
+
+/**
+ * The sky behind the whole journey. Each scene has a tint layer that GSAP
+ * fades in as it becomes active, so the atmosphere shifts along the route.
+ */
+const TINTS: Record<string, string> = {
+  explorer: "radial-gradient(70% 60% at 20% 30%, rgb(40 90 120 / 0.22), transparent 70%)",
+  toolkit: "radial-gradient(70% 60% at 80% 20%, rgb(90 70 150 / 0.2), transparent 70%)",
+  discoveries: "radial-gradient(80% 70% at 30% 60%, rgb(30 70 160 / 0.24), transparent 70%)",
+  milestones: "radial-gradient(70% 60% at 70% 70%, rgb(150 90 60 / 0.16), transparent 70%)",
+  destination: "radial-gradient(80% 60% at 50% 100%, rgb(228 162 83 / 0.2), transparent 70%)",
+};
+
+function Backdrop() {
+  return (
+    <div data-backdrop aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+      <NightSky moon={false} />
+      {Object.entries(TINTS).map(([k, bg]) => (
+        <div key={k} data-tint={k} className="absolute inset-0 opacity-0" style={{ backgroundImage: bg }} />
+      ))}
+      <Moon id="journey-moon" className="absolute right-[7%] top-[9%] max-sm:right-[7%] max-sm:top-[84px]" />
+    </div>
+  );
+}
 
 function Footer({ content }: { content: PortfolioContent }) {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="display flex items-center gap-2 text-3xl text-ivory">
-            {content.profile.name} <StarMark className="size-3 text-amber" />
-          </p>
-          <p className="mt-2 text-sm text-mist">{content.profile.positioning.join(" · ")}</p>
-        </div>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-mist">
-            {NAV_ITEMS.map((n) => (
-              <li key={n.id}>
-                <a href={`#${n.id}`} className="hover:text-ivory">
-                  {n.label}
+    <footer className="relative border-t border-hair">
+      <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8">
+        <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+          <div className="flex items-center gap-4">
+            <BrandMark className="size-12" />
+            <div>
+              <p className="display text-3xl leading-none text-ivory">{content.profile.name}</p>
+              <p className="mt-2 text-sm text-mist">{content.profile.positioning.join(" · ")}</p>
+            </div>
+          </div>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-mist">
+              {NAV_ITEMS.map((n) => (
+                <li key={n.id}>
+                  <a href={`#${n.id}`} className="transition-colors hover:text-ivory">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={content.resume.url} download={content.resume.downloadName} className="transition-colors hover:text-ivory">
+                  Resume
                 </a>
               </li>
-            ))}
-            <li>
-              <a href={content.resume.url} download={content.resume.downloadName} className="hover:text-ivory">
-                Resume
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-      <div className="mx-auto max-w-7xl px-5 pb-10 sm:px-8">
-        <p className="text-xs text-mist-dim">
-          © {new Date().getFullYear()} {content.profile.fullName}
-          {content.profile.location ? ` · ${content.profile.location}` : ""}
-        </p>
+            </ul>
+          </nav>
+        </div>
+        <div className="mt-12 flex flex-col gap-2 border-t border-hair pt-6 sm:flex-row sm:justify-between">
+          <p className="mono text-mist-dim">
+            © {new Date().getFullYear()} {content.profile.fullName}
+          </p>
+          <p className="mono text-mist-dim">{content.profile.location ? `End of record · ${content.profile.location}` : "End of record"}</p>
+        </div>
       </div>
     </footer>
   );
@@ -72,15 +96,12 @@ export function Portfolio({ content }: { content: PortfolioContent }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-ivory focus:px-4 focus:py-2 focus:text-night">
         Skip to content
       </a>
+      <Backdrop />
       <ScrollProgress />
       <Navbar name={data.profile.name} />
       <main id="main">
         <Hero content={data} />
-        <About content={data} />
-        <Projects content={data} />
-        <Skills content={data} />
-        <Achievements content={data} />
-        <Contact content={data} />
+        <Journey key={JSON.stringify(data.projects.map((p) => p.id))} content={data} />
       </main>
       <Footer content={data} />
       <BackToTop />

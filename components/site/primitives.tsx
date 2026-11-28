@@ -45,17 +45,30 @@ export function Reveal({
   );
 }
 
-export function SectionHeader({ index, eyebrow, title, intro }: { index: string; eyebrow: string; title: ReactNode; intro?: ReactNode }) {
+export function SectionHeader({ index, eyebrow, title, intro, className = "" }: { index: string; eyebrow: string; title: ReactNode; intro?: ReactNode; className?: string }) {
   return (
-    <Reveal className="max-w-3xl">
-      <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="tabular-nums text-mist">{index}</span>
-        <span aria-hidden className="h-px w-8 bg-amber/60" />
+    <Reveal className={`max-w-3xl ${className}`}>
+      <p className="mono flex flex-wrap items-center gap-x-3 gap-y-1 text-mist">
+        <span className="text-amber">§ {index}</span>
+        <span aria-hidden className="h-px w-10 bg-line-strong" />
         {eyebrow}
       </p>
-      <h2 className="display mt-5 text-[clamp(2.4rem,5.6vw,4.4rem)] text-ivory text-balance">{title}</h2>
-      {intro ? <p className="mt-5 max-w-2xl text-[1.05rem] leading-relaxed text-mist text-pretty">{intro}</p> : null}
+      <h2 className="display mt-6 text-[clamp(2.5rem,5.4vw,4.5rem)] leading-[1.02] text-ivory text-balance">{title}</h2>
+      {intro ? <p className="mt-6 max-w-2xl text-[1.04rem] leading-relaxed text-mist text-pretty">{intro}</p> : null}
     </Reveal>
+  );
+}
+
+/** Corner registration marks, like the corners of a survey sheet. */
+export function CornerMarks({ className = "" }: { className?: string }) {
+  const m = "absolute size-3 border-amber/50";
+  return (
+    <span aria-hidden className={`pointer-events-none absolute inset-0 ${className}`}>
+      <span className={`${m} left-0 top-0 border-l border-t`} />
+      <span className={`${m} right-0 top-0 border-r border-t`} />
+      <span className={`${m} bottom-0 left-0 border-b border-l`} />
+      <span className={`${m} bottom-0 right-0 border-b border-r`} />
+    </span>
   );
 }
 
@@ -115,6 +128,20 @@ export function StarMark({ className = "size-3" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" aria-hidden className={className} fill="currentColor">
       <path d="M8 0c.4 3.9 2.1 6.6 8 8-5.9 1.4-7.6 4.1-8 8-.4-3.9-2.1-6.6-8-8 5.9-1.4 7.6-4.1 8-8Z" />
+    </svg>
+  );
+}
+
+/** Compass-rose brand mark used in the nav, footer and admin. */
+export function BrandMark({ className = "size-9" }: IconProps) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className={className}>
+      <circle cx="20" cy="20" r="19" fill="#0b1629" stroke="rgb(220 180 120 / 0.35)" />
+      <circle cx="20" cy="20" r="14" fill="none" stroke="rgb(242 235 221 / 0.12)" strokeDasharray="1 2.4" />
+      <path d="M20 6 L23 20 L20 34 L17 20 Z" fill="rgb(242 235 221 / 0.2)" />
+      <path d="M20 6 L23 20 L17 20 Z" fill="#e4a253" />
+      <path d="M6 20 L20 18.2 L34 20 L20 21.8 Z" fill="rgb(242 235 221 / 0.25)" />
+      <circle cx="20" cy="20" r="2" fill="#070f20" stroke="#f2ebdd" strokeWidth="0.8" />
     </svg>
   );
 }

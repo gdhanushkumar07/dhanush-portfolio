@@ -1,15 +1,15 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowUpRight, Check, Copy, Loader2, Mail, Send } from "lucide-react";
+import { AlertCircle, Check, Copy, Loader2, Mail, Send } from "lucide-react";
 import type { PortfolioContent } from "@/lib/content";
 import { LIMITS, buildMailto, getFormspreeEndpoint, submitToFormspree, validateContact, type ContactErrors, type ContactFields } from "@/lib/contact";
-import { GithubIcon, LeetcodeIcon, LinkedinIcon, Reveal, SectionHeader } from "./primitives";
+
 
 const EMPTY: ContactFields = { name: "", email: "", subject: "", message: "" };
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
-function CopyEmail({ email }: { email: string }) {
+export function CopyEmail({ email }: { email: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
     try {
@@ -21,15 +21,15 @@ function CopyEmail({ email }: { email: string }) {
     setTimeout(() => setState("idle"), 2200);
   };
   return (
-    <div className="group flex items-center gap-2 rounded-2xl border border-line bg-surface/50 p-2 pl-5">
-      <Mail className="size-4 shrink-0 text-amber" />
-      <a href={`mailto:${email}`} className="min-w-0 flex-1 truncate py-2 text-ivory hover:text-amber-bright">
+    <div className="group flex items-center gap-3 border-y border-line-strong py-3">
+      <span className="mono shrink-0 text-mist-dim">Email</span>
+      <a href={`mailto:${email}`} className="min-w-0 flex-1 truncate py-1 text-[1.02rem] text-ivory transition-colors hover:text-amber-bright">
         {email}
       </a>
       <button
         type="button"
         onClick={copy}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-line-strong px-3 py-2 text-xs text-ivory transition-colors hover:border-amber/70 hover:text-amber-bright"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ivory/15 px-3 py-1.5 text-xs text-ivory transition-[border-color,color,transform] duration-300 hover:border-amber/60 hover:text-amber-bright active:scale-95"
       >
         {state === "copied" ? <Check className="size-3.5 text-ok" /> : <Copy className="size-3.5" />}
         {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}
@@ -47,8 +47,10 @@ function Field({
   error,
   children,
   hint,
+  n,
 }: {
   id: string;
+  n: string;
   label: string;
   error?: string;
   hint?: string;
@@ -57,10 +59,11 @@ function Field({
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <label htmlFor={id} className="text-sm text-ivory-dim">
+        <label htmlFor={id} className="flex items-baseline gap-2 text-sm text-ivory-dim">
+          <span aria-hidden className="mono text-mist-dim">{n}</span>
           {label}
         </label>
-        {hint ? <span className="text-xs tabular-nums text-mist-dim">{hint}</span> : null}
+        {hint ? <span className="mono tabular-nums text-mist-dim">{hint}</span> : null}
       </div>
       <div className="mt-2">{children}</div>
       {error ? (
@@ -72,8 +75,9 @@ function Field({
   );
 }
 
-export function Contact({ content }: { content: PortfolioContent }) {
-  const { contact, social } = content;
+/** The working contact form (Formspree, with an email-app fallback). */
+export function ContactForm({ content }: { content: PortfolioContent }) {
+  const { social } = content;
   const endpoint = getFormspreeEndpoint();
   const [fields, setFields] = useState<ContactFields>(EMPTY);
   const [errors, setErrors] = useState<ContactErrors>({});
@@ -132,54 +136,17 @@ export function Contact({ content }: { content: PortfolioContent }) {
     disabled: sending,
   });
 
-  const socials = [
-    { label: "GitHub", href: social.github, Icon: GithubIcon },
-    { label: "LinkedIn", href: social.linkedin, Icon: LinkedinIcon },
-    { label: "LeetCode", href: social.leetcode, Icon: LeetcodeIcon },
-  ].filter((s) => s.href);
-
   return (
-    <section id="connect" className="section-pad relative overflow-hidden border-t border-line">
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[60%] bg-[radial-gradient(50%_60%_at_20%_0%,rgb(184_116_61/0.1),transparent_70%)]" />
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-        <div className="min-w-0">
-          <SectionHeader index="05" eyebrow="Connect" title={contact.heading} intro={contact.intro} />
-          <Reveal delay={80} className="mt-10 space-y-6">
-            {contact.availability ? (
-              <p className="inline-flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-sm text-ivory-dim">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60 [animation-duration:2.5s]" />
-                  <span className="relative inline-flex size-2 rounded-full bg-ok" />
-                </span>
-                {contact.availability}
-              </p>
-            ) : null}
-            <CopyEmail email={social.email} />
-            <ul className="grid gap-2 sm:grid-cols-3">
-              {socials.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group flex items-center justify-between rounded-2xl border border-line px-4 py-3.5 text-sm text-ivory transition-colors hover:border-amber/60 hover:text-amber-bright"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="size-4" /> {label}
-                    </span>
-                    <ArrowUpRight className="size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-bright" />
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-
-        <Reveal delay={120} className="min-w-0">
-          <form ref={formRef} noValidate onSubmit={onSubmit} className="relative rounded-3xl border border-line-strong bg-surface/60 p-6 sm:p-8" aria-describedby="contact-status">
-            <h3 className="display text-3xl text-ivory">Send a message</h3>
-            <p className="mt-2 text-sm text-mist">
+          <form ref={formRef} noValidate onSubmit={onSubmit} className="relative" aria-describedby="contact-status">
+            <p className="mono flex items-center justify-between text-mist-dim">
+              <span>Transmission form</span>
+              <span className="flex items-center gap-1.5">
+                <span className={`size-1.5 rounded-full ${endpoint ? "bg-ok" : "bg-amber"}`} />
+                {endpoint ? "Channel open" : "Via email app"}
+              </span>
+            </p>
+            <h3 className="display mt-5 text-[2.3rem] leading-none text-ivory">Send a message</h3>
+            <p className="mt-3 text-sm text-mist">
               {endpoint ? "It goes straight to my inbox." : "This opens your email app with the message filled in."}
             </p>
 
@@ -191,20 +158,20 @@ export function Contact({ content }: { content: PortfolioContent }) {
             ) : null}
 
             <div className="mt-7 grid gap-5 sm:grid-cols-2">
-              <Field id="contact-name" label="Name" error={errors.name}>
+              <Field id="contact-name" n="01" label="Name" error={errors.name}>
                 <input {...aria("name")} className="field" autoComplete="name" maxLength={LIMITS.name} value={fields.name} onChange={set("name")} required />
               </Field>
-              <Field id="contact-email" label="Email" error={errors.email}>
+              <Field id="contact-email" n="02" label="Email" error={errors.email}>
                 <input {...aria("email")} type="email" inputMode="email" className="field" autoComplete="email" maxLength={LIMITS.email} value={fields.email} onChange={set("email")} required />
               </Field>
             </div>
             <div className="mt-5">
-              <Field id="contact-subject" label="Subject" error={errors.subject}>
+              <Field id="contact-subject" n="03" label="Subject" error={errors.subject}>
                 <input {...aria("subject")} className="field" maxLength={LIMITS.subject} value={fields.subject} onChange={set("subject")} required />
               </Field>
             </div>
             <div className="mt-5">
-              <Field id="contact-message" label="Message" error={errors.message} hint={`${fields.message.length}/${LIMITS.message}`}>
+              <Field id="contact-message" n="04" label="Message" error={errors.message} hint={`${fields.message.length}/${LIMITS.message}`}>
                 <textarea {...aria("message")} rows={6} className="field resize-y" maxLength={LIMITS.message} value={fields.message} onChange={set("message")} required />
               </Field>
             </div>
@@ -219,7 +186,7 @@ export function Contact({ content }: { content: PortfolioContent }) {
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex items-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-medium text-night transition-colors hover:bg-amber-bright disabled:opacity-70"
+                className="group inline-flex items-center gap-2 rounded-full bg-amber px-6 py-3 text-sm font-medium text-night shadow-[0_8px_30px_-10px_rgb(228_162_83/0.6)] transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-amber-bright active:translate-y-0 disabled:translate-y-0 disabled:opacity-70"
               >
                 {sending ? <Loader2 className="size-4 animate-spin" /> : endpoint ? <Send className="size-4" /> : <Mail className="size-4" />}
                 {sending ? "Sending…" : endpoint ? "Send message" : "Open in email app"}
@@ -250,8 +217,5 @@ export function Contact({ content }: { content: PortfolioContent }) {
               ) : null}
             </div>
           </form>
-        </Reveal>
-      </div>
-    </section>
   );
 }

@@ -103,7 +103,26 @@ export function ProjectCover({ project, className = "" }: { project: Project; cl
   }
   return (
     <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden className={`h-full w-full ${className}`}>
-      <rect width="600" height="360" fill="#0d1526" />
+      <defs>
+        <radialGradient id={`pc-bg-${project.id}`} cx="60%" cy="40%" r="75%">
+          <stop offset="0" stopColor="#13213a" />
+          <stop offset="1" stopColor="#0a1426" />
+        </radialGradient>
+      </defs>
+      <rect width="600" height="360" fill={`url(#pc-bg-${project.id})`} />
+      {/* survey plate grid + edge ticks */}
+      {Array.from({ length: 11 }, (_, i) => (
+        <line key={`v${i}`} x1={i * 60} y1="0" x2={i * 60} y2="360" stroke="rgb(242 235 221 / 0.035)" />
+      ))}
+      {Array.from({ length: 7 }, (_, i) => (
+        <line key={`h${i}`} x1="0" y1={i * 60} x2="600" y2={i * 60} stroke="rgb(242 235 221 / 0.035)" />
+      ))}
+      {Array.from({ length: 31 }, (_, i) => (
+        <g key={`t${i}`} stroke="rgb(242 235 221 / 0.18)">
+          <line x1={i * 20} y1="0" x2={i * 20} y2={i % 3 ? 4 : 8} />
+          <line x1={i * 20} y1="360" x2={i * 20} y2={i % 3 ? 356 : 352} />
+        </g>
+      ))}
       <Art project={project} />
     </svg>
   );

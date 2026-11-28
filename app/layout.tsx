@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { publishedContent } from "@/lib/content";
 import "./globals.css";
 
@@ -11,6 +11,8 @@ const instrument = Instrument_Serif({
   variable: "--font-instrument",
   display: "swap",
 });
+
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
 
 const { meta, profile } = publishedContent;
 
@@ -31,18 +33,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a101d",
+  themeColor: "#070f20",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrument.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${instrument.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Lets CSS hide reveal-on-scroll content only when JS is running to reveal it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="bg-night text-ivory antialiased">{children}</body>
+      <body className="text-ivory antialiased">{children}</body>
     </html>
   );
 }
