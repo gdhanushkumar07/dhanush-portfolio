@@ -1,29 +1,48 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, Inter } from "next/font/google";
+import { publishedContent } from "@/lib/content";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const { meta, profile } = publishedContent;
+
 export const metadata: Metadata = {
-  title: "Dhanush-portfolio",
-  description: "Computer Science Undergrad at CBIT Hyderabad · Full-Stack Developer building high-performance full-stack applications with intelligent architectures.",
-  keywords: [
-    "Golconda Dhanush Kumar",
-    "Dhanush Kumar Portfolio",
-    "CBIT Hyderabad",
-    "Full-Stack Developer",
-    "Software Engineer India"
-  ],
-  authors: [{ name: "Golconda Dhanush Kumar" }],
+  metadataBase: meta.siteUrl ? new URL(meta.siteUrl) : undefined,
+  title: { default: meta.siteTitle, template: `%s · ${profile.name}` },
+  description: meta.siteDescription,
+  authors: [{ name: profile.fullName }],
+  keywords: [profile.fullName, profile.name, "Machine Learning", "Generative AI", "Data Science", "Backend Developer", "CBIT Hyderabad", "Portfolio"],
+  openGraph: {
+    type: "website",
+    title: meta.siteTitle,
+    description: meta.siteDescription,
+    siteName: profile.name,
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image", title: meta.siteTitle, description: meta.siteDescription },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: "#0a101d",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${inter.variable} ${instrument.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Lets CSS hide reveal-on-scroll content only when JS is running to reveal it. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body className="bg-night text-ivory antialiased">{children}</body>
     </html>
   );
 }

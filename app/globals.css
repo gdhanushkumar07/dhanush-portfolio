@@ -1,119 +1,206 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-bg-void: #060D1F;
-  --color-bg-ink: #0D1B35;
-  --color-bg-card: #111E38;
-  --color-accent-amber: #F5A623;
-  --color-accent-teal: #38BDF8;
-  --color-text-primary: #F0EDE6;
-  --color-text-fog: #8A9BB8;
-  --color-border-dim: #1E2E4A;
-  --color-success-emerald: #22C55E;
-  
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --color-night: #0a101d;
+  --color-night-2: #0d1526;
+  --color-surface: #111a2d;
+  --color-surface-2: #16213a;
+  --color-ivory: #ede6d8;
+  --color-ivory-dim: #c9c1b1;
+  --color-mist: #8f9aae;
+  --color-mist-dim: #6b768b;
+  --color-amber: #dda15e;
+  --color-amber-bright: #ecb877;
+  --color-copper: #b8743d;
+  --color-line: rgb(237 230 216 / 0.09);
+  --color-line-strong: rgb(237 230 216 / 0.16);
+  --color-danger: #ef8a7a;
+  --color-ok: #8fc9a1;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-instrument), "Times New Roman", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-twinkle: twinkle 6s ease-in-out infinite;
+  --animate-drift: drift 60s linear infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    background-color: #020B24;
-    color: #F0EDE6;
+    background: var(--color-night);
+    color: var(--color-ivory);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
   }
-  
-  /* Blinking terminal cursor keyframe & animation utility */
-  @keyframes blink {
-    50% { opacity: 0; }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
   }
-
-  /* Twinkling star animation keyframe */
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.2; }
-    50% { opacity: 1; }
+  ::selection {
+    background: rgb(221 161 94 / 0.28);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  button, [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Cinematic glowing utilities */
-.moon-glow {
-  box-shadow: 
-    0 0 25px 4px rgba(255, 255, 255, 0.35),
-    0 0 60px 15px rgba(255, 255, 255, 0.18),
-    0 0 120px 30px rgba(255, 255, 255, 0.08);
+/* ---- Reusable pieces --------------------------------------------------- */
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-amber);
 }
 
-.text-glow {
-  text-shadow: 0 0 20px rgba(245, 166, 35, 0.2);
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
 }
 
+.section-pad {
+  padding-block: clamp(5rem, 11vw, 9rem);
+}
 
-/* Scrollbar styles matching the aesthetic */
+.hairline {
+  background: linear-gradient(90deg, transparent, var(--color-line-strong) 20%, var(--color-line-strong) 80%, transparent);
+  height: 1px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--color-ivory-dim);
+  background: rgb(237 230 216 / 0.025);
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero entrance */
+.enter {
+  opacity: 0;
+  animation: rise 0.9s var(--ease-out-soft) forwards;
+}
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.4s var(--ease-out-soft) forwards;
+}
+
+/* Scroll reveal: only hidden once JS has confirmed it can reveal it again. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Admin form controls */
+.field {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid var(--color-line-strong);
+  background: rgb(10 16 29 / 0.6);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--color-ivory);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field::placeholder {
+  color: var(--color-mist-dim);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-amber);
+  box-shadow: 0 0 0 3px rgb(221 161 94 / 0.15);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #060D1F;
+  background: var(--color-night);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E2E4A;
-  border-radius: 4px;
+  background: var(--color-surface-2);
+  border-radius: 10px;
+  border: 2px solid var(--color-night);
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #F5A623;
-}
-
-/* Signature glowing card accents */
-.amber-glow-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.amber-glow-card:hover {
-  border-color: #F5A623;
-  box-shadow: 0 0 15px rgba(245, 166, 35, 0.15);
-  transform: translateY(-4px);
-}
-
-.teal-glow-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.teal-glow-card:hover {
-  border-color: #38BDF8;
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
-}
-
-/* Off-screen Content Rendering Optimizations */
-.optimize-section-about {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
-}
-
-.optimize-section-projects {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1200px;
-}
-
-.optimize-section-skills {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1500px;
-}
-
-.optimize-section-achievements {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1000px;
-}
-
-.optimize-section-contact {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
-}
-
-/* GPU Acceleration utility for heavy animations/transitions */
-.gpu-accelerated {
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  perspective: 1000px;
-  will-change: transform, opacity;
-}
-

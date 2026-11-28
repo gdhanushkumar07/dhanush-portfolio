@@ -1,76 +1,25 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+import { Portfolio } from "@/components/site/Portfolio";
+import { publishedContent } from "@/lib/content";
 
-"use client";
-
-import React, { useEffect } from 'react';
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import About from '@/components/About';
-import Skills from '@/components/Skills';
-import Projects from '@/components/Projects';
-import Achievements from '@/components/Achievements';
-import Contact from '@/components/Contact';
-
-export default function App() {
-  const handleOpenJourney = () => {
-    const target = document.querySelector('#about');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+export default function Home() {
+  const { profile, social, meta } = publishedContent;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.fullName,
+    alternateName: profile.name,
+    jobTitle: profile.positioning.join(", "),
+    description: profile.description,
+    url: meta.siteUrl || undefined,
+    email: `mailto:${social.email}`,
+    alumniOf: publishedContent.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.institution })),
+    sameAs: [social.github, social.linkedin, social.leetcode].filter(Boolean),
   };
-
-  useEffect(() => {
-    // Custom friendly console log greeting
-    console.log(
-      '%c> PROGRESSION JOURNEY PORTFOLIO: LIVE %c\nMaintained with outstanding distinction by Golconda Dhanush Kumar.\nComputer Science and Engineering · CBIT Hyderabad.',
-      'color: #F5A623; font-weight: bold; font-family: sans-serif; font-size: 14px;',
-      'color: #8A9BB8; font-family: sans-serif; font-size: 12px;'
-    );
-  }, []);
-
   return (
-    <div className="min-h-screen antialiased font-sans selection:bg-[rgba(255,170,80,0.2)] selection:text-[#F5F1EB] flex flex-col justify-between" style={{ background: "#060D1F", color: "#F0EDE6" }}>
-      {/* Premium Glassmorphic Top Header Navigation Overlay */}
-      <Navbar />
-
-      {/* Main Narrative Chapters Wrapper */}
-      <main className="flex-grow">
-        {/* Cinematic Entrance Hero Banner */}
-        <Hero onOpenCodex={handleOpenJourney} />
-
-        {/* Narrative Biography & Growth Timeline Checkpoint */}
-        <About />
-
-        {/* Featured Projects Log */}
-        <Projects />
-
-        {/* Technical Toolkit & Mastery Levels */}
-        <Skills />
-
-        {/* Competitive Milestone Benchmarks */}
-        <Achievements />
-
-        {/* Connect Channels form */}
-        <Contact />
-      </main>
-
-      {/* Expedition Log Footer */}
-      <footer
-        className="relative py-8 px-6 sm:px-12 text-center"
-        style={{ background: "#17110D", borderTop: "1px solid rgba(255,170,80,0.06)" }}
-      >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-          <span className="font-mono text-[9.5px] text-[#C9B7A4]/30 uppercase tracking-widest">
-            &copy; 2026 Golconda Dhanush Kumar · CBIT Hyderabad · All Discoveries Reserved
-          </span>
-          <span className="font-mono text-[9.5px] text-[rgba(255,170,80,0.3)] tracking-widest uppercase">
-            17°22′N 78°28′E · Expedition Still Active
-          </span>
-        </div>
-      </footer>
-    </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {/* Unpublished projects stay in the JSON but never reach the browser. */}
+      <Portfolio content={{ ...publishedContent, projects: publishedContent.projects.filter((p) => p.published) }} />
+    </>
   );
 }

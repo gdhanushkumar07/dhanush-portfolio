@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "meta": {
+    "siteTitle": "Dhanush Kumar — ML & GenAI Engineer",
+    "siteDescription": "Computer Science undergraduate at CBIT Hyderabad building end-to-end machine learning and Generative AI systems: anomaly detection, forecast reliability, intelligent agents and scalable web applications.",
+    "siteUrl": "https://dhanush-portfolio-ebon-rho.vercel.app"
+  },
+  "profile": {
+    "name": "Dhanush Kumar",
+    "fullName": "Golconda Dhanush Kumar",
+    "eyebrow": "Computer Science · Machine Learning · Generative AI",
+    "headline": "Building intelligent systems that turn complex data into meaningful products.",
+    "positioning": [
+      "CSE Undergraduate",
+      "ML & GenAI Builder",
+      "Backend Developer"
+    ],
+    "description": "Computer Science undergraduate at CBIT Hyderabad, building end-to-end machine learning and Generative AI systems across anomaly detection, forecast reliability, intelligent agents and scalable web applications.",
+    "location": "Hyderabad, India",
+    "primaryCtaLabel": "Explore My Work",
+    "secondaryCtaLabel": "Download Resume"
+  },
+  "about": {
+    "heading": "From raw signals to systems people can rely on.",
+    "paragraphs": [
+      "Computer Science undergraduate at CBIT with a strong interest in Machine Learning, Generative AI and Data Science. I build end-to-end intelligent systems, from data analysis and model evaluation to backend APIs and interactive React applications.",
+      "My work includes multi-layer weather anomaly detection across 1,950+ weather stations, forecast-risk modelling using LightGBM and conformal prediction, and a RAG-powered WhatsApp business agent."
+    ],
+    "focus": [
+      "Machine Learning",
+      "Generative AI",
+      "Data Science",
+      "Backend Engineering"
+    ],
+    "stats": [
+      {
+        "value": "1,950+",
+        "label": "weather stations monitored by SkyGuard AI"
+      },
+      {
+        "value": "36",
+        "label": "IMD subdivisions modelled in Purva-Netra"
+      },
+      {
+        "value": "9.53",
+        "label": "CGPA at CBIT Hyderabad"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "cbit",
+      "institution": "Chaitanya Bharathi Institute of Technology",
+      "shortName": "CBIT",
+      "degree": "B.E. Computer Science and Engineering",
+      "location": "Hyderabad",
+      "start": "2024",
+      "end": "2028",
+      "scoreLabel": "CGPA",
+      "score": "9.53 / 10"
+    }
+  ],
+  "projects": [
+    {
+      "id": "skyguard-ai",
+      "title": "SkyGuard AI",
+      "tagline": "Weather Telemetry Anomaly Detection",
+      "categories": [
+        "ML",
+        "Backend",
+        "Web"
+      ],
+      "period": "",
+      "summary": "A five-layer anomaly detection pipeline that separates genuine extreme weather from faulty sensor readings across 1,950+ weather stations.",
+      "description": "Automatic weather stations fail in quiet ways: spikes, frozen sensors and slow calibration drift that simple threshold checks miss. SkyGuard AI evaluates every observation through five independent diagnostic layers and surfaces the results in a monitoring dashboard with automated incident summaries.",
+      "tech": [
+        "Python",
+        "FastAPI",
+        "SciPy",
+        "React",
+        "TypeScript",
+        "SQLite"
+      ],
+      "features": [
+        "Five-layer anomaly detection pipeline",
+        "Dashboard covering 1,950+ weather stations",
+        "Automated incident summaries"
+      ],
+      "implementation": [
+        "Physical-limit checks against plausible sensor ranges",
+        "Temporal pattern analysis of each station's recent history",
+        "Multivariate consistency checks between related variables",
+        "Spatial consensus against neighbouring stations",
+        "Sensor-drift detection for slow calibration faults"
+      ],
+      "results": [
+        "1,950+ weather stations monitored in one dashboard",
+        "86 automated tests"
+      ],
+      "github": "https://github.com/gdhanushkumar07/skyguard-weather-ai",
+      "demo": "https://skyguard-weather-ai.vercel.app/",
+      "image": "",
+      "cover": "stations",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "purva-netra",
+      "title": "Purva-Netra",
+      "tagline": "Forecast Reliability Engine",
+      "categories": [
+        "ML"
+      ],
+      "period": "",
+      "summary": "Estimates the risk that a weather forecast will fail at 1–10 day lead times, with explanations and calibrated uncertainty.",
+      "description": "A forecast is only useful if you know when to trust it. Purva-Netra learns from historical observations and forecast variation to estimate forecast failure risk for each of India's 36 IMD meteorological subdivisions, explains each estimate with SHAP and calibrates its uncertainty with conformal prediction.",
+      "tech": [
+        "Python",
+        "LightGBM",
+        "SHAP",
+        "Conformal Prediction",
+        "Pandas"
+      ],
+      "features": [
+        "Forecast failure risk estimation at 1–10 day lead times",
+        "SHAP-based model explanations",
+        "Conformal prediction for uncertainty calibration"
+      ],
+      "implementation": [
+        "Features built from historical observations and forecast variation",
+        "LightGBM models for forecast failure risk",
+        "SHAP values to explain the drivers of each risk estimate",
+        "Conformal prediction to calibrate uncertainty"
+      ],
+      "results": [
+        "Models covering 36 IMD meteorological subdivisions",
+        "Risk estimates for every lead time from day 1 to day 10"
+      ],
+      "github": "https://github.com/gdhanushkumar07/Purva-Netra",
+      "demo": "https://purva-netra.vercel.app",
+      "image": "",
+      "cover": "forecast",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "whatsapp-ai-agent",
+      "title": "WhatsApp AI Business Agent",
+      "tagline": "Agentic AI and RAG",
+      "categories": [
+        "GenAI",
+        "Backend"
+      ],
+      "period": "",
+      "summary": "A Gemini-powered WhatsApp assistant that answers customer inquiries, handles bookings, captures leads and escalates to a human when needed.",
+      "description": "A configurable AI agent for small businesses on WhatsApp. It retrieves answers from the business's own documents, keeps conversation context per customer, calls structured tools for bookings and lead capture, and hands off to a person when a request needs one.",
+      "tech": [
+        "Python",
+        "Flask",
+        "Gemini API",
+        "RAG",
+        "Embeddings",
+        "WhatsApp Cloud API"
+      ],
+      "features": [
+        "AI-powered customer inquiries and booking handling",
+        "Lead capture for 8 business categories",
+        "Persistent conversation context",
+        "Human escalation"
+      ],
+      "implementation": [
+        "Semantic document retrieval across 4 file formats",
+        "Structured tool calling for bookings, leads and handoff",
+        "Webhook signature validation",
+        "Retry handling for model and API calls"
+      ],
+      "results": [
+        "Supports 8 business categories",
+        "Covered by automated tests"
+      ],
+      "github": "https://github.com/gdhanushkumar07/whatsapp-biz-agent",
+      "demo": "",
+      "image": "",
+      "cover": "agent",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "contentiq",
+      "title": "ContentIQ",
+      "tagline": "AI Media Creation & Distribution Platform",
+      "categories": [
+        "GenAI",
+        "Web"
+      ],
+      "period": "Mar 2026",
+      "summary": "An AI-powered platform that analyzes video and audio content to produce scene-level insights, scripts and engagement predictions.",
+      "description": "Developed during the AI for Bharat Hackathon. Integrated multimodal media analysis and automated content optimization using AWS services including S3, Lambda, Bedrock and Transcribe.",
+      "tech": [
+        "React",
+        "TypeScript",
+        "AWS"
+      ],
+      "features": [
+        "Video intelligence and script generation",
+        "Multilingual dubbing",
+        "Background music recommendation",
+        "Automated social media distribution"
+      ],
+      "implementation": [
+        "Multimodal media analysis on AWS S3, Lambda, Bedrock and Transcribe"
+      ],
+      "results": [],
+      "github": "https://github.com/gdhanushkumar07/ContentIQ",
+      "demo": "",
+      "image": "",
+      "cover": "default",
+      "featured": false,
+      "published": false
+    },
+    {
+      "id": "arogya-sarathi",
+      "title": "Arogya Sarathi",
+      "tagline": "Rural Healthcare Communication Platform",
+      "categories": [
+        "Web",
+        "Backend"
+      ],
+      "period": "Jan 2026",
+      "summary": "A low-bandwidth healthcare web platform that lets rural patients share symptoms, images and voice notes with doctors asynchronously.",
+      "description": "Hackathon project focused on healthcare accessibility, built with an offline-first architecture for unstable network environments.",
+      "tech": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Express.js"
+      ],
+      "features": [
+        "Asynchronous symptom, image and voice-note sharing",
+        "Offline-first design for unstable networks"
+      ],
+      "implementation": [
+        "Browser local storage, client-side compression and Base64 encoding"
+      ],
+      "results": [],
+      "github": "https://github.com/gdhanushkumar07/Arogya-Sarathi-final-",
+      "demo": "",
+      "image": "",
+      "cover": "default",
+      "featured": false,
+      "published": false
+    }
+  ],
+  "skills": [
+    {
+      "id": "programming",
+      "name": "Programming",
+      "description": "Languages I write production and research code in.",
+      "items": [
+        "Python",
+        "C++",
+        "Java",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "C"
+      ]
+    },
+    {
+      "id": "ml-ds",
+      "name": "Machine Learning & Data Science",
+      "description": "Modelling, evaluation and the statistics behind them.",
+      "items": [
+        "Scikit-learn",
+        "LightGBM",
+        "Pandas",
+        "NumPy",
+        "SciPy",
+        "SHAP",
+        "Time-Series Analysis",
+        "Anomaly Detection",
+        "Conformal Prediction",
+        "Statistical Analysis",
+        "Model Evaluation"
+      ]
+    },
+    {
+      "id": "genai",
+      "name": "Generative AI",
+      "description": "Retrieval, agents and LLM-powered workflows.",
+      "items": [
+        "Google Gemini API",
+        "RAG",
+        "Embeddings",
+        "Semantic Search",
+        "Tool Calling",
+        "AI Agents",
+        "Prompt Engineering"
+      ]
+    },
+    {
+      "id": "backend-web",
+      "name": "Backend & Web",
+      "description": "APIs, integrations and the interfaces on top of them.",
+      "items": [
+        "FastAPI",
+        "Flask",
+        "Node.js",
+        "Express.js",
+        "REST APIs",
+        "Webhooks",
+        "React",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "id": "data-tools",
+      "name": "Databases & Tools",
+      "description": "Storage, tooling and cloud services.",
+      "items": [
+        "MySQL",
+        "SQLite",
+        "Oracle",
+        "Git",
+        "GitHub",
+        "Automated Testing",
+        "AWS S3",
+        "AWS Lambda",
+        "AWS Bedrock"
+      ]
+    }
+  ],
+  "achievements": [
+    {
+      "id": "dev-duel",
+      "title": "Dev Duel Hackathon — Ranked 36th",
+      "organization": "IIT Hyderabad · Elan & nVision",
+      "date": "2026",
+      "kind": "hackathon",
+      "description": "Ranked 36th at the Dev Duel hackathon held during IIT Hyderabad's Elan & nVision technical festival.",
+      "certificateUrl": "",
+      "link": ""
+    },
+    {
+      "id": "sih",
+      "title": "Smart India Hackathon — Shortlisted",
+      "organization": "Smart India Hackathon",
+      "date": "2026",
+      "kind": "hackathon",
+      "description": "Shortlisted at Smart India Hackathon 2026.",
+      "certificateUrl": "",
+      "link": ""
+    },
+    {
+      "id": "google-build-with-ai",
+      "title": "Google Build with AI Hackathon",
+      "organization": "Google",
+      "date": "2026",
+      "kind": "hackathon",
+      "description": "Built and presented an AI agricultural-intelligence platform.",
+      "certificateUrl": "",
+      "link": "https://github.com/gdhanushkumar07/Code2Crop"
+    },
+    {
+      "id": "adobe-india",
+      "title": "Adobe India Hackathon",
+      "organization": "Adobe · Team Binary Brains",
+      "date": "2026",
+      "kind": "hackathon",
+      "description": "Cleared the MCQ and coding rounds.",
+      "certificateUrl": "",
+      "link": ""
+    },
+    {
+      "id": "ai-for-bharat",
+      "title": "AI for Bharat Hackathon",
+      "organization": "AI for Bharat",
+      "date": "2026",
+      "kind": "hackathon",
+      "description": "Participant.",
+      "certificateUrl": "https://drive.google.com/file/d/1aGkI_t6KQ2gy1kypku6YJR-cfUjkqHTB/view?usp=drive_link",
+      "link": ""
+    },
+    {
+      "id": "infosys-ds",
+      "title": "Data Science Foundation Certification",
+      "organization": "Infosys Springboard",
+      "date": "Feb 2026",
+      "kind": "certification",
+      "description": "Certification covering data science foundations.",
+      "certificateUrl": "",
+      "link": ""
+    }
+  ],
+  "resume": {
+    "url": "/Dhanush-resume.pdf",
+    "downloadName": "Dhanush-Kumar-Resume.pdf"
+  },
+  "social": {
+    "github": "https://github.com/gdhanushkumar07",
+    "linkedin": "https://www.linkedin.com/in/g-dhanush-kumar-8b4b48334",
+    "leetcode": "https://leetcode.com/u/GDhanush_07/",
+    "email": "gdhanushkumar19@gmail.com"
+  },
+  "contact": {
+    "heading": "Let's build something worth trusting.",
+    "intro": "I'm open to internships, research collaborations and interesting ML or GenAI problems. Send a message and it lands directly in my inbox.",
+    "availability": "Open to internships and collaborations"
+  }
+}
