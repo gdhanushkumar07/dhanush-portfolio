@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { Eye, X } from "lucide-react";
 import type { PortfolioContent } from "@/lib/content";
 import { loadDraft } from "@/lib/storage";
-import { BackToTop, NAV_ITEMS, Navbar, ScrollProgress } from "./Chrome";
-import { Hero } from "./Hero";
+import { BackToTop, NAV_ITEMS, ScrollProgress } from "./Chrome";
+import { ExpeditionNav } from "./ExpeditionNav";
+import { Basecamp } from "./Basecamp";
 import { Journey } from "./Journey";
 import { Moon, NightSky } from "./Scene";
 import { BrandMark } from "./primitives";
@@ -98,9 +99,9 @@ export function Portfolio({ content }: { content: PortfolioContent }) {
       </a>
       <Backdrop />
       <ScrollProgress />
-      <Navbar name={data.profile.name} />
+      <ExpeditionNav name={data.profile.name} />
       <main id="main">
-        <Hero content={data} />
+        <Basecamp content={data} />
         <Journey key={JSON.stringify(data.projects.map((p) => p.id))} content={data} />
       </main>
       <Footer content={data} />

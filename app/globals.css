@@ -22,6 +22,12 @@
   --font-display: var(--font-instrument), "Times New Roman", Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Original live-site tokens, used by the restored basecamp hero + nav */
+  --color-accent-amber: #f5a623;
+  --color-text-primary: #f0ede6;
+  --color-bg-void: #060d1f;
+  --font-grotesk: var(--font-space-grotesk), "Inter", ui-sans-serif, sans-serif;
+
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-twinkle: twinkle 6s ease-in-out infinite;
@@ -266,4 +272,20 @@ select.field {
   background: var(--color-surface-2);
   border-radius: 10px;
   border: 2px solid var(--color-night);
+}
+
+/* Discoveries: on wide screens the plates are layered in one pinned stage.
+ * They stay hidden until GSAP takes control; without JS only the first shows. */
+@media (min-width: 1180px) and (prefers-reduced-motion: no-preference) {
+  /* artwork | story | (space for the chart). Declared here so it can't lose to the stacked layout's md: columns. */
+  [data-pin-stage] [data-plate] {
+    grid-template-columns: 31% minmax(0, 1fr) 34%;
+    column-gap: 2rem;
+  }
+  .js [data-pin-stage] [data-plate] {
+    visibility: hidden;
+  }
+  html:not(.js) [data-pin-stage] [data-plate]:not(:first-child) {
+    display: none;
+  }
 }

@@ -4,11 +4,12 @@ import { useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Award, BadgeCheck, Download, Send, X } from "lucide-react";
+import { Award, BadgeCheck, Download, Send, X } from "lucide-react";
 import type { PortfolioContent, Project } from "@/lib/content";
 import { ContactForm, CopyEmail } from "./Contact";
 import { CaseStudy } from "./CaseStudy";
-import { ProjectCover } from "./ProjectCover";
+import { Discoveries } from "./Discoveries";
+import { FIRST_DISCOVERY_WAYPOINT, MAP_H, MAP_W, buildWaypoints, joinSegments, segments, type Waypoint } from "./journeyModel";
 import { Landscape } from "./Scene";
 import { GithubIcon, LinkedinIcon, round, seeded } from "./primitives";
 
@@ -17,50 +18,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 /* =========================================================================
  * Waypoints and the route
  * ====================================================================== */
-
-type Kind = "camp" | "stop" | "discovery" | "beacon";
-interface Waypoint {
-  key: string;
-  label: string;
-  kind: Kind;
-  x: number;
-  y: number;
-}
-
-const MAP_W = 420;
-const MAP_H = 900;
-
-function buildWaypoints(discoveries: Project[]): Waypoint[] {
-  const base: Omit<Waypoint, "x" | "y">[] = [
-    { key: "basecamp", label: "Basecamp", kind: "camp" },
-    { key: "explorer", label: "The Explorer", kind: "stop" },
-    { key: "toolkit", label: "The Toolkit", kind: "stop" },
-    ...discoveries.map((p) => ({ key: p.id, label: p.title, kind: "discovery" as const })),
-    { key: "milestones", label: "The Milestones", kind: "stop" },
-    { key: "destination", label: "Destination", kind: "beacon" },
-  ];
-  const r = seeded("route");
-  const n = base.length;
-  return base.map((w, i) => ({
-    ...w,
-    // climb from the bottom of the sheet to the summit, zig-zagging
-    y: round(MAP_H - 70 - (i / (n - 1)) * (MAP_H - 150)),
-    x: round(i === 0 ? 120 : i === n - 1 ? 250 : (i % 2 ? 300 : 116) + (r() - 0.5) * 40),
-  }));
-}
-
-/** Catmull-Rom through the waypoints, one cubic segment per leg. */
-function segments(w: Waypoint[]) {
-  const P = (i: number) => w[Math.max(0, Math.min(w.length - 1, i))];
-  return w.slice(0, -1).map((a, i) => {
-    const b = P(i + 1);
-    const p0 = P(i - 1);
-    const p3 = P(i + 2);
-    const c1 = { x: round(a.x + (b.x - p0.x) / 6), y: round(a.y + (b.y - p0.y) / 6) };
-    const c2 = { x: round(b.x - (p3.x - a.x) / 6), y: round(b.y - (p3.y - a.y) / 6) };
-    return `M${a.x} ${a.y} C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`;
-  });
-}
 
 /* =========================================================================
  * The expedition map (desktop, sticky)
@@ -156,7 +113,7 @@ function WaypointGlyph({ w, i }: { w: Waypoint; i: number }) {
 }
 
 function ExpeditionMap({ waypoints, segs }: { waypoints: Waypoint[]; segs: string[] }) {
-  const full = segs.map((s, i) => (i === 0 ? s : s.replace(/^M[^C]+/, ""))).join(" ");
+  const full = joinSegments(segs);
   return (
     <div className="relative flex h-full flex-col justify-center py-24 pr-6 xl:pr-10">
       <div className="mono mb-3 flex items-center justify-between text-mist-dim">
@@ -272,32 +229,31 @@ function SceneLabel({ n, name }: { n: number; name: string }) {
 function Explorer({ content }: { content: PortfolioContent }) {
   const { profile, about, education } = content;
   const e = education[0];
-  const entries = [
-    e ? ["Station", `${e.shortName || e.institution}, ${e.location}`] : null,
-    e ? ["Programme", `${e.degree} · ${e.start}–${e.end}`] : null,
-    e?.score ? [e.scoreLabel, e.score] : null,
-    about.focus.length ? ["Fields", about.focus.slice(0, 3).join(" · ")] : null,
-  ].filter(Boolean) as [string, string][];
+  const facts = [
+    e?.score ? { big: e.score.split("/")[0].trim(), small: `${e.scoreLabel}${e.score.includes("/") ? ` / ${e.score.split("/")[1].trim()}` : ""}` } : null,
+    e ? { big: e.shortName || e.institution, small: e.location || "Station" } : null,
+    e?.end ? { big: e.end, small: "Graduating" } : null,
+  ].filter(Boolean) as { big: string; small: string }[];
   return (
     <section id="about" data-scene="explorer" className="relative flex min-h-[100svh] flex-col justify-center py-28">
       <SceneLabel n={1} name="The Explorer" />
       <h2 data-r="title" className="display mt-7 text-[clamp(2.8rem,6vw,5.4rem)] leading-[0.95] text-ivory">
         {profile.fullName}
       </h2>
-      <p data-r className="mt-7 max-w-[34rem] text-[1.12rem] leading-relaxed text-ivory-dim text-pretty">
-        {about.paragraphs[0]}
+      <p data-r className="display mt-5 max-w-[22ch] text-[clamp(1.5rem,2.6vw,2.1rem)] italic leading-snug text-amber-bright">
+        {about.heading}
       </p>
-      <dl className="mt-10 max-w-[34rem] border-t border-hair">
-        {entries.map(([k, v]) => (
-          <div key={k} data-r className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-hair py-3.5">
-            <dt className="mono pt-0.5 text-mist-dim">{k}</dt>
-            <dd className={`text-sm ${k === e?.scoreLabel ? "display text-[1.6rem] leading-none text-amber-bright" : "text-ivory"}`}>{v}</dd>
+      <p data-r className="mt-5 max-w-md text-[0.98rem] leading-relaxed text-mist">
+        {about.focus.slice(0, 3).join(" · ")}
+      </p>
+      <dl className="mt-12 grid max-w-xl grid-cols-3 border-y border-hair">
+        {facts.map((f, i) => (
+          <div key={f.small} data-r className={`py-6 ${i ? "border-l border-hair pl-5 sm:pl-7" : ""}`}>
+            <dd className="display text-[clamp(2rem,4vw,3.2rem)] leading-none text-ivory">{f.big}</dd>
+            <dt className="mono mt-3 text-mist-dim">{f.small}</dt>
           </div>
         ))}
       </dl>
-      <p data-r className="mono mt-6 text-mist-dim">
-        Entry logged at basecamp · {profile.location}
-      </p>
     </section>
   );
 }
@@ -322,7 +278,7 @@ function Toolkit({ content }: { content: PortfolioContent }) {
               <span className="text-[0.98rem] text-ivory">{c.name}</span>
             </p>
             <ul className="flex flex-wrap gap-x-1.5 gap-y-1.5">
-              {c.items.map((s) => {
+              {c.items.slice(0, 4).map((s) => {
                 const u = used.has(s.toLowerCase());
                 return (
                   <li key={s} className={`rounded-full border px-2.5 py-0.5 text-[0.78rem] transition-colors duration-300 hover:border-amber/50 hover:text-ivory ${u ? "border-amber/35 text-ivory" : "border-ivory/10 text-mist"}`}>
@@ -331,6 +287,7 @@ function Toolkit({ content }: { content: PortfolioContent }) {
                   </li>
                 );
               })}
+              {c.items.length > 4 ? <li className="px-1 py-0.5 text-[0.78rem] text-mist-dim">+{c.items.length - 4}</li> : null}
             </ul>
           </li>
         ))}
@@ -338,170 +295,6 @@ function Toolkit({ content }: { content: PortfolioContent }) {
       <p data-r className="mono mt-5 flex items-center gap-2 text-mist-dim">
         <span aria-hidden className="size-1.5 rounded-full border border-amber/60" /> Outlined in amber: used in the discoveries ahead
       </p>
-    </section>
-  );
-}
-
-const num = (i: number) => String(i + 1).padStart(2, "0");
-
-function DiscoveryActions({ p, onOpen }: { p: Project; onOpen: () => void }) {
-  const ghost = "inline-flex items-center gap-2 rounded-full border border-ivory/15 px-4 py-2.5 text-sm text-ivory transition-[border-color,color,transform] duration-300 hover:-translate-y-0.5 hover:border-amber/60 hover:text-amber-bright";
-  return (
-    <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={onOpen} className="group inline-flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 text-sm font-medium text-night transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-amber-bright">
-        Explore discovery <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        <span className="sr-only">: {p.title}</span>
-      </button>
-      {p.github ? (
-        <a href={p.github} target="_blank" rel="noreferrer noopener" className={ghost}>
-          <GithubIcon className="size-4" /> Code<span className="sr-only"> for {p.title} (opens in a new tab)</span>
-        </a>
-      ) : null}
-      {p.demo ? (
-        <a href={p.demo} target="_blank" rel="noreferrer noopener" className={ghost}>
-          Live demo <ArrowUpRight className="size-4" />
-          <span className="sr-only"> of {p.title} (opens in a new tab)</span>
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
-function Findings({ items }: { items: string[] }) {
-  return (
-    <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-      {items.slice(0, 4).map((f) => (
-        <li key={f} className="flex gap-3 text-[0.9rem] leading-snug text-ivory-dim">
-          <span aria-hidden className="mt-[0.5em] size-1.5 shrink-0 rotate-45 bg-amber" />
-          {f}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Tech({ items }: { items: string[] }) {
-  return (
-    <p className="mono flex flex-wrap gap-x-3 gap-y-1 text-mist">
-      {items.map((t, i) => (
-        <span key={t}>
-          {i ? <span className="mr-3 text-mist-dim">/</span> : null}
-          {t}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-/** Each discovery gets its own composition. */
-function Discovery({ p, i, onOpen }: { p: Project; i: number; onOpen: () => void }) {
-  const head = (
-    <>
-      <p className="mono text-amber">
-        Discovery {num(i)} · {p.tagline}
-      </p>
-      <h3 className="display mt-4 text-[clamp(2.6rem,5.2vw,4.6rem)] leading-[0.95] text-ivory">{p.title}</h3>
-    </>
-  );
-  const bigNum = (
-    <span aria-hidden className="display pointer-events-none select-none text-[clamp(7rem,15vw,13rem)] leading-[0.75] text-transparent [-webkit-text-stroke:1px_rgb(228_162_83/0.45)]">
-      {num(i)}
-    </span>
-  );
-
-  if (i % 3 === 0) {
-    // Survey plate: wide artwork above, numerals breaking the frame
-    return (
-      <article className="relative w-full">
-        <div className="relative">
-          <div className="aspect-[2.2/1] max-h-[30vh] w-full overflow-hidden border border-line-strong [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-            <ProjectCover project={p} />
-          </div>
-          <div className="absolute -bottom-6 right-0">{bigNum}</div>
-        </div>
-        <div className="relative -mt-12 max-w-[38rem]">
-          {head}
-          <p className="mt-4 text-[1.05rem] leading-relaxed text-ivory-dim">{p.summary}</p>
-          <div className="mt-6">
-            <Findings items={p.features} />
-          </div>
-          <div className="mt-6">
-            <Tech items={p.tech} />
-          </div>
-          <div className="mt-7">
-            <DiscoveryActions p={p} onOpen={onOpen} />
-          </div>
-        </div>
-      </article>
-    );
-  }
-  if (i % 3 === 1) {
-    // Instrument reading: tall chart on the side
-    return (
-      <article className="relative grid w-full items-center gap-8 md:grid-cols-[0.8fr_1.2fr]">
-        <div className="relative">
-          <div className="aspect-[3/4] max-h-[56vh] overflow-hidden border border-line-strong">
-            <ProjectCover project={p} className="scale-[1.6]" />
-          </div>
-          <div className="absolute -left-3 -top-8">{bigNum}</div>
-        </div>
-        <div className="min-w-0">
-          {head}
-          <p className="mt-4 text-[1.05rem] leading-relaxed text-ivory-dim">{p.summary}</p>
-          <div className="mt-6">
-            <Findings items={p.features} />
-          </div>
-          <div className="mt-6">
-            <Tech items={p.tech} />
-          </div>
-          <div className="mt-7">
-            <DiscoveryActions p={p} onOpen={onOpen} />
-          </div>
-        </div>
-      </article>
-    );
-  }
-  // Signal: circular emblem with the numerals behind the title
-  return (
-    <article className="relative w-full">
-      <div className="pointer-events-none absolute -right-6 -top-10 size-[min(22rem,38vw)] overflow-hidden rounded-full border border-line-strong opacity-90 [mask-image:radial-gradient(circle,black_60%,transparent_72%)] max-md:hidden">
-        <ProjectCover project={p} className="scale-[1.5]" />
-      </div>
-      <div className="relative max-w-[36rem]">
-        <div className="-mb-16 -ml-2">{bigNum}</div>
-        {head}
-        <p className="mt-4 text-[1.05rem] leading-relaxed text-ivory-dim">{p.summary}</p>
-        <div className="mt-6">
-          <Findings items={p.features} />
-        </div>
-        <div className="mt-6">
-          <Tech items={p.tech} />
-        </div>
-        <div className="mt-7">
-          <DiscoveryActions p={p} onOpen={onOpen} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function Discoveries({ projects, firstIndex, onOpen }: { projects: Project[]; firstIndex: number; onOpen: (id: string) => void }) {
-  return (
-    <section id="projects" data-scene="discoveries" className="relative pt-28">
-      <div data-scene-head>
-        <SceneLabel n={firstIndex} name="The Discoveries" />
-        <h2 data-r="title" className="display mt-7 text-[clamp(2.6rem,5.4vw,4.6rem)] leading-[0.98] text-ivory">
-          {projects.length === 3 ? "Three" : projects.length} discoveries <em className="text-amber-bright">along the route.</em>
-        </h2>
-      </div>
-      {/* Desktop: pinned stage where discoveries take turns. Mobile / reduced motion: a simple stack. */}
-      <div data-pin-stage className="relative lg:h-[100svh]">
-        {projects.map((p, i) => (
-          <div key={p.id} data-plate={i} className="relative flex items-center py-16 lg:absolute lg:inset-0 lg:py-20">
-            <Discovery p={p} i={i} onOpen={() => onOpen(p.id)} />
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
@@ -645,64 +438,65 @@ export function Journey({ content }: { content: PortfolioContent }) {
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      const route = q("[data-route]")[0] as unknown as SVGPathElement | undefined;
-      const marker = q("[data-marker]")[0] as unknown as SVGGElement | undefined;
-      const needle = q("[data-needle]")[0];
-      if (!route || !marker) return;
+      // The global map exists twice (before and after the full-width discoveries scene), so every
+      // readout below is driven for all instances at once.
+      const routes = q("[data-route]") as unknown as SVGPathElement[];
+      const markers = q("[data-marker]") as unknown as SVGGElement[];
+      const needles = q("[data-needle]");
+      if (!routes.length || !markers.length) return;
+      const route = routes[0];
 
       // Fractions of the route length at which each waypoint is reached.
-      const segLens = (q("[data-seg]") as unknown as SVGPathElement[]).map((s) => s.getTotalLength());
+      const segLens = (q("[data-seg]") as unknown as SVGPathElement[]).slice(0, waypoints.length - 1).map((sg) => sg.getTotalLength());
       const total = route.getTotalLength();
       const fr = [0];
       segLens.forEach((l) => fr.push(fr[fr.length - 1] + l / total));
       fr[fr.length - 1] = 1;
-      route.style.strokeDasharray = `${total}`;
+      routes.forEach((r) => (r.style.strokeDasharray = `${total}`));
 
       const wpEls = q("[data-wp]");
       const mwpEls = q("[data-mwp]");
       const idxEls = q("[data-hud-index]");
       const labelEls = q("[data-hud-label]");
       const pctEls = q("[data-hud-pct]");
-      const bar = q("[data-hud-bar]")[0];
-      const mbar = q("[data-mtrail-bar]")[0];
+      const bars = q("[data-hud-bar]") as HTMLElement[];
+      const mbars = q("[data-mtrail-bar]") as HTMLElement[];
       let lastIdx = -1;
 
       const draw = (p: number) => {
-        route.style.strokeDashoffset = `${total * (1 - p)}`;
+        routes.forEach((r) => (r.style.strokeDashoffset = `${total * (1 - p)}`));
         const pt = route.getPointAtLength(total * p);
-        marker.setAttribute("transform", `translate(${round(pt.x)} ${round(pt.y)})`);
+        markers.forEach((m) => m.setAttribute("transform", `translate(${round(pt.x)} ${round(pt.y)})`));
         let idx = 0;
         for (let k = 0; k < fr.length; k++) if (p >= fr[k] - 0.004) idx = k;
         if (idx !== lastIdx) {
           lastIdx = idx;
-          wpEls.forEach((el, k) => el.setAttribute("data-state", k < idx ? "reached" : k === idx ? "current" : "ahead"));
-          mwpEls.forEach((el, k) => el.setAttribute("data-state", k < idx ? "reached" : k === idx ? "current" : "ahead"));
+          const state = (k: number) => (k < idx ? "reached" : k === idx ? "current" : "ahead");
+          wpEls.forEach((el) => el.setAttribute("data-state", state(Number(el.getAttribute("data-wp")))));
+          mwpEls.forEach((el) => el.setAttribute("data-state", state(Number(el.getAttribute("data-mwp")))));
           idxEls.forEach((el) => (el.textContent = String(idx).padStart(2, "0")));
           labelEls.forEach((el) => (el.textContent = waypoints[idx].label));
         }
         pctEls.forEach((el) => (el.textContent = String(Math.round(p * 100))));
-        if (bar) bar.style.transform = `scaleX(${p})`;
-        if (mbar) mbar.style.transform = `translateY(-50%) scaleX(${p})`;
+        bars.forEach((b) => (b.style.transform = `scaleX(${p})`));
+        mbars.forEach((b) => (b.style.transform = `translateY(-50%) scaleX(${p})`));
         // The compass needle points at the next waypoint.
         const next = waypoints[Math.min(idx + 1, waypoints.length - 1)];
         const ang = idx >= waypoints.length - 1 ? 0 : (Math.atan2(next.x - pt.x, pt.y - next.y) * 180) / Math.PI;
-        if (needle) gsap.to(needle, { rotation: ang, svgOrigin: "0 0", duration: 0.6, ease: "power2.out", overwrite: true });
+        needles.forEach((nd) => gsap.to(nd, { rotation: ang, svgOrigin: "0 0", duration: 0.6, ease: "power2.out", overwrite: true }));
       };
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const proxy = { p: 0 };
       const setP = reduce ? (v: number) => draw(v) : gsap.quickTo(proxy, "p", { duration: 0.55, ease: "power2.out", onUpdate: () => draw(proxy.p) });
 
-      // A "leg" moves the marker from waypoint a to b as its progress goes 0 → 1.
+      // A "leg" moves the marker from waypoint a to b as its scroll progress goes 0 → 1.
+      // Legs are registered in scroll order; the last one that has started wins.
       type Leg = { a: number; b: number; progress: () => number };
-      // Legs are kept in scroll order: before the discoveries, the responsive middle, after.
-      const before: Leg[] = [];
-      const middle: Leg[] = [];
-      const after: Leg[] = [];
-      let legs: Leg[] = before;
+      const legs: Leg[] = [];
       const update = () => {
         let p = 0;
-        for (const l of [...before, ...middle, ...after]) {
+        for (const l of legs) {
           const t = l.progress();
           if (t > 0) p = fr[l.a] + (fr[l.b] - fr[l.a]) * t;
         }
@@ -714,78 +508,36 @@ export function Journey({ content }: { content: PortfolioContent }) {
       };
 
       const sceneEl = (name: string) => q(`[data-scene="${name}"]`)[0];
-      const D0 = 3; // index of the first discovery waypoint
+      const D0 = FIRST_DISCOVERY_WAYPOINT;
       legFor(sceneEl("explorer"), 0, 1);
       legFor(sceneEl("toolkit"), 1, 2);
-      legFor(q("[data-scene-head]")[0], 2, D0, "top 85%", "top 25%");
+      // The discoveries scene draws its own detailed chart; here the global route simply advances through it.
+      legFor(sceneEl("discoveries"), 2, D0, "top 85%", "top 40%");
+      if (nD > 1) legFor(sceneEl("discoveries"), D0, D0 + nD - 1, "top 40%", "bottom 70%");
+      legFor(sceneEl("milestones"), D0 + nD - 1, D0 + nD);
+      legFor(sceneEl("destination"), D0 + nD, D0 + nD + 1, "top 95%", "top 45%");
 
       const mm = gsap.matchMedia();
-      mm.add(
-        { desktop: "(min-width: 1024px)", motion: "(prefers-reduced-motion: no-preference)" },
-        (ctx) => {
-          const { desktop, motion } = ctx.conditions as { desktop: boolean; motion: boolean };
-          middle.length = 0;
-          legs = middle;
-          const plates = q("[data-plate]");
-          const stage = q("[data-pin-stage]")[0];
-
-          if (desktop && motion && nD > 1) {
-            // Pinned stage: discoveries take turns while the marker hops between them.
-            const D = nD - 0.6;
-            gsap.set(plates.slice(1), { autoAlpha: 0, y: 70 });
-            const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
-            for (let k = 1; k < nD; k++) {
-              tl.to(plates[k - 1], { autoAlpha: 0, y: -60, duration: 0.3 }, k - 0.5);
-              tl.to(plates[k], { autoAlpha: 1, y: 0, duration: 0.35 }, k - 0.42);
-            }
-            tl.set({}, {}, D);
-            const pin = ScrollTrigger.create({ trigger: stage, start: "top top", end: () => `+=${D * window.innerHeight}`, pin: true, scrub: 0.6, animation: tl, onUpdate: update, onRefresh: update, refreshPriority: 1 });
-            for (let k = 1; k < nD; k++) {
-              const s = (k - 0.5) / D;
-              const e = (k - 0.1) / D;
-              middle.push({ a: D0 + k - 1, b: D0 + k, progress: () => gsap.utils.clamp(0, 1, (pin.progress - s) / (e - s)) });
-            }
-          } else {
-            plates.slice(1).forEach((pl, k) => legFor(pl, D0 + k, D0 + k + 1, "top 80%", "top 35%"));
-          }
-
-          // Choreographed reveals for each scene
-          if (motion) {
-            q("[data-scene]").forEach((scene) => {
-              const own = (Array.from(scene.querySelectorAll("[data-r]")) as HTMLElement[]).filter((el) => !el.closest("[data-plate]") || el.closest('[data-plate="0"]'));
-              if (!own.length) return;
-              gsap.from(own, {
-                autoAlpha: 0,
-                y: 28,
-                duration: 0.9,
-                ease: "power3.out",
-                stagger: 0.07,
-                scrollTrigger: { trigger: scene, start: "top 72%", toggleActions: "play none none reverse" },
-              });
-            });
-            // The first discovery's details arrive with the stage
-            gsap.from(plates[0], { autoAlpha: 0, y: 50, duration: 1, ease: "power3.out", scrollTrigger: { trigger: stage, start: "top 75%", toggleActions: "play none none reverse" } });
-            if (!desktop) plates.slice(1).forEach((pl) => gsap.from(pl, { autoAlpha: 0, y: 40, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: pl, start: "top 80%", toggleActions: "play none none reverse" } }));
-
-            // Destination: the beacon rises out of the dark
-            const beacon = q('[data-scene="destination"] [data-beacon]')[0];
-            if (beacon) gsap.from(beacon, { autoAlpha: 0, y: 60, transformOrigin: "50% 100%", duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: sceneEl("destination"), start: "top 55%", toggleActions: "play none none reverse" } });
-            const layers = q('[data-scene="destination"] [data-layer]');
-            layers.forEach((l, i) => gsap.fromTo(l, { y: 50 + i * 30 }, { y: 0, ease: "none", scrollTrigger: { trigger: sceneEl("destination"), start: "top bottom", end: "bottom bottom", scrub: 0.8 } }));
-          }
-          // Pins created after later triggers (e.g. on a breakpoint change) must be measured first.
-          ScrollTrigger.sort();
-          ScrollTrigger.refresh();
-          update();
-          return () => {
-            middle.length = 0;
-          };
-        },
-      );
-
-      legs = after;
-      legFor(q("[data-scene='milestones']")[0], D0 + nD - 1, D0 + nD);
-      legFor(sceneEl("destination"), D0 + nD, D0 + nD + 1, "top 95%", "top 45%");
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Choreographed reveals for each scene
+        q("[data-scene]").forEach((scene) => {
+          const own = Array.from(scene.querySelectorAll("[data-r]")) as HTMLElement[];
+          if (!own.length) return;
+          gsap.from(own, {
+            autoAlpha: 0,
+            y: 28,
+            duration: 0.9,
+            ease: "power3.out",
+            stagger: 0.07,
+            scrollTrigger: { trigger: scene, start: "top 72%", toggleActions: "play none none reverse" },
+          });
+        });
+        // Destination: the beacon rises out of the dark
+        const beacon = q('[data-scene="destination"] [data-beacon]')[0];
+        if (beacon) gsap.from(beacon, { autoAlpha: 0, y: 60, transformOrigin: "50% 100%", duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: sceneEl("destination"), start: "top 55%", toggleActions: "play none none reverse" } });
+        const layers = q('[data-scene="destination"] [data-layer]');
+        layers.forEach((l, i) => gsap.fromTo(l, { y: 50 + i * 30 }, { y: 0, ease: "none", scrollTrigger: { trigger: sceneEl("destination"), start: "top bottom", end: "bottom bottom", scrub: 0.8 } }));
+      });
 
       // Sky tint follows the scene in view
       const tints = gsap.utils.toArray<HTMLElement>("[data-tint]");
@@ -821,14 +573,15 @@ export function Journey({ content }: { content: PortfolioContent }) {
   );
 
   return (
-    <div ref={root}>
+    <div ref={root} className="relative">
+      {/* Leaving camp: the hero's earth tone dissolves into the night sky. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[60vh] bg-[linear-gradient(to_bottom,#13100A_0%,rgb(19_16_10/0.6)_35%,transparent_100%)]" />
+
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,40%)] lg:gap-14">
         <div className="relative min-w-0">
           <MobileTrail waypoints={waypoints} />
           <Explorer content={content} />
           <Toolkit content={content} />
-          <Discoveries projects={discoveries} firstIndex={3} onOpen={setOpenId} />
-          <Milestones content={content} n={3 + nD} />
         </div>
         <aside aria-label="Expedition map" className="relative hidden lg:block">
           <div className="sticky top-0 h-[100svh]">
@@ -836,7 +589,23 @@ export function Journey({ content }: { content: PortfolioContent }) {
           </div>
         </aside>
       </div>
-      <Destination content={content} n={4 + nD} onContact={() => setContactOpen(true)} />
+
+      {/* The discoveries use the full width: they bring their own, larger chart. */}
+      <Discoveries projects={discoveries} onOpen={setOpenId} />
+
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(340px,40%)] lg:gap-14">
+        <div className="relative min-w-0">
+          <MobileTrail waypoints={waypoints} />
+          <Milestones content={content} n={FIRST_DISCOVERY_WAYPOINT + nD} />
+        </div>
+        <aside aria-label="Expedition map" className="relative hidden lg:block">
+          <div className="sticky top-0 h-[100svh]">
+            <ExpeditionMap waypoints={waypoints} segs={segs} />
+          </div>
+        </aside>
+      </div>
+
+      <Destination content={content} n={FIRST_DISCOVERY_WAYPOINT + nD + 1} onContact={() => setContactOpen(true)} />
       <CaseStudy project={open} index={open ? published.indexOf(open) : 0} onClose={() => setOpenId(null)} />
       <ContactDialog content={content} open={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
